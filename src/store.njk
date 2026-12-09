@@ -99,7 +99,7 @@ eleventyComputed:
 </div>
 
 <!-- ============ HERO ============ -->
-<header class="hero grain">
+<header class="hero grain" data-section="hero">
   {% if store.hero_image %}
   <div class="hero__photo" aria-hidden="true"></div>
   <div class="hero__scrim" aria-hidden="true"></div>
@@ -175,7 +175,7 @@ eleventyComputed:
 </div>
 
 <!-- ============ CONCEPT ============ -->
-<section class="section section--green grain">
+<section data-section="concept" class="section section--green grain">
   <div class="wrap">
     <div class="head head--center rv">
       <p class="label">{{ ui.concept_label }}</p>
@@ -196,7 +196,7 @@ eleventyComputed:
 </section>
 
 <!-- ============ CRAFT BEER ============ -->
-<section class="section section--dark grain">
+<section data-section="beer" class="section section--dark grain">
   <div class="wrap split">
     <div class="split__text rv">
       <p class="label">{{ ui.beer_label }}</p>
@@ -218,7 +218,7 @@ eleventyComputed:
 </section>
 
 <!-- ============ WAGYU ============ -->
-<section class="section section--wood grain">
+<section data-section="wagyu" class="section section--wood grain">
   <div class="wrap split split--rev">
     <div class="split__text rv">
       <p class="label">{{ ui.wagyu_label }}</p>
@@ -250,7 +250,7 @@ eleventyComputed:
 {% endif %}
 
 <!-- ============ NAMEPLATE ============ -->
-<section class="section section--green grain">
+<section data-section="house" class="section section--green grain">
   <div class="wrap">
     <div class="plate rv">
       <p class="label" style="margin:0 0 1.6rem;">{{ ui.plate_label }}</p>
@@ -264,7 +264,7 @@ eleventyComputed:
 
 {% if store.show_access %}
 <!-- ============ ACCESS ============ -->
-<section class="section section--dark grain" id="access">
+<section data-section="access" class="section section--dark grain" id="access">
   <div class="wrap">
     <div class="head rv">
       <p class="label">{{ ui.access_label }}</p>
@@ -319,7 +319,7 @@ eleventyComputed:
 </section>
 {% endif %}
 
-<footer class="foot">
+<footer data-section="footer" class="foot">
   <p class="foot__name">{{ store.name_full_en }}</p>
   <hr class="rule" style="margin:1.6rem auto;max-width:280px;">
   <p class="foot__meta">
@@ -329,6 +329,40 @@ eleventyComputed:
        data-ga-event="tel_click" data-ga-location="footer">{{ store.tel_display }}</a>
   </p>
 </footer>
+<script>
+/* === セクション到達計測（どこまで読まれたか）===
+   data-section を持つ要素が画面に入ったら、1ページ表示につき1回だけ送る。
+   - GA4: dataLayer に event "section_view" / event_label=セクション名
+     （店舗・業態などは head で dataLayer に積んだ値が GTM 側でそのまま使われる）
+   - Clarity: カスタムイベント "section_<名前>"（録画・ヒートマップの絞り込み用） */
+(function () {
+  function init() {
+    if (!('IntersectionObserver' in window)) return;
+    window.dataLayer = window.dataLayer || [];
+    var seen = {};
+    function onSeen(entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var name = en.target.getAttribute('data-section');
+        if (!name || seen[name]) return;
+        seen[name] = true;
+        if (en.target._secObs) en.target._secObs.unobserve(en.target);
+        window.dataLayer.push({ event: 'section_view', event_label: name });
+        if (typeof window.clarity === 'function') { try { window.clarity('event', 'section_' + name); } catch (e) {} }
+      });
+    }
+    /* 通常セクション：上端が画面の上70%に入った時点で到達（縦長セクションでも発火する） */
+    var io = new IntersectionObserver(onSeen, { threshold: 0, rootMargin: '0px 0px -30% 0px' });
+    /* フッター：ページ最下部で上70%まで上がらないため、少しでも見えたら到達 */
+    var ioEnd = new IntersectionObserver(onSeen, { threshold: 0 });
+    document.querySelectorAll('[data-section]').forEach(function (el) {
+      if (el.tagName === 'FOOTER') { el._secObs = ioEnd; ioEnd.observe(el); }
+      else if (el.offsetParent !== null || getComputedStyle(el).position === 'fixed') { el._secObs = io; io.observe(el); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 
 <!-- ============ STICKY BAR (mobile) ============ -->
 <div class="stickybar">
