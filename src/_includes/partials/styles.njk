@@ -340,6 +340,9 @@ a{color:inherit;}
   background:rgba(13,33,26,.94);backdrop-filter:blur(9px);
   border-top:1px solid rgba(201,162,39,.4);
 }
+/* ヒーローの RESERVE ボタンと重ならないよう、ヒーロー表示中は隠す */
+.stickybar{transition:transform .35s ease;}
+.stickybar.is-hidden{transform:translateY(110%);pointer-events:none;}
 .stickybar__txt{
   font-family:var(--label);letter-spacing:.14em;text-transform:uppercase;
   font-size:.72rem;color:var(--cream-dim);line-height:1.5;min-width:0;

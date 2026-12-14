@@ -365,7 +365,7 @@ eleventyComputed:
 </script>
 
 <!-- ============ STICKY BAR (mobile) ============ -->
-<div class="stickybar">
+<div class="stickybar is-hidden" id="stickyBar">
   <span class="stickybar__txt">
     <strong>{{ store.name_short }}</strong>
     {{ ui.reserve_sticky_note | safe }}
@@ -373,6 +373,15 @@ eleventyComputed:
   {{ reserve_button(store, ui, "float_cta", "bar") }}
 </div>
 
+<script>
+(function(){
+  var bar=document.getElementById('stickyBar');
+  var hero=document.querySelector('[data-section="hero"]');
+  if(!bar) return;
+  if(!hero||!('IntersectionObserver' in window)){ bar.classList.remove('is-hidden'); return; }
+  new IntersectionObserver(function(es){ es.forEach(function(e){ bar.classList.toggle('is-hidden', e.isIntersecting); }); },{rootMargin:'0px 0px -35% 0px'}).observe(hero);
+})();
+</script>
 <script>
 (function(){
   var els = document.querySelectorAll('.rv');
